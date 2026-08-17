@@ -10,6 +10,11 @@ weights on first start.
 
 [faster-whisper]: https://github.com/SYSTRAN/faster-whisper
 
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how it works and why it is
+  shaped this way. Read before changing `app/`.
+- [docs/HANDOVER.md](docs/HANDOVER.md) — current state, what has and has not
+  been verified, benchmarks, open questions, backlog, troubleshooting.
+
 ## Quick start
 
 ```bash
@@ -188,4 +193,5 @@ app/
   main.py        FastAPI routes
   static/        single-page UI, no dependencies
 tools/bench.py   throughput benchmark
+docs/            architecture notes and handover
 ```

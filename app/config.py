@@ -81,9 +81,11 @@ def default_cpu_threads() -> int:
 
 
 # --- model -------------------------------------------------------------
-# large-v3-turbo  : best accuracy/second on a modern multi-core CPU
-# distil-large-v3 : ~2x faster than turbo, English only
-# small.en        : fallback for 4-core boxes
+# Measured on a 12-core Zen 5 at int8 (see docs/HANDOVER.md):
+# large-v3-turbo  : 1.85x realtime, multilingual, near large-v3 accuracy
+# distil-large-v3 : 2.43x realtime, English only
+# small.en        : 2.29x realtime — slower AND worse than distil, so it is
+#                   only worth it on a memory-constrained box
 MODEL = os.getenv("WHISPER_MODEL", "large-v3-turbo")
 DEVICE = os.getenv("WHISPER_DEVICE", "cpu")
 COMPUTE_TYPE = os.getenv("WHISPER_COMPUTE_TYPE", "int8")
