@@ -5,10 +5,11 @@ services:
     container_name: transcriber
     restart: unless-stopped
 
-    # Bound to loopback for local testing. Change to "8080:8000" to expose it
-    # on the LAN, and put TLS in front before anyone uploads a real call.
+    # Reachable from the whole LAN by default. Set BIND_ADDR=127.0.0.1 in .env
+    # to lock it back down to this machine. There is no authentication, so
+    # whoever can reach this port can upload and read transcripts.
     ports:
-      - "127.0.0.1:8080:8000"
+      - "${BIND_ADDR:-0.0.0.0}:${BIND_PORT:-8080}:8000"
 
     env_file:
       - path: .env

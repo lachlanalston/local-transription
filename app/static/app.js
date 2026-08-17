@@ -41,6 +41,30 @@
     return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
   }
 
+  function copyText(text) {
+    // navigator.clipboard only exists in a secure context, which plain HTTP
+    // on a LAN address is not. Fall back to the old selection trick there.
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const scratch = document.createElement("textarea");
+      scratch.value = text;
+      scratch.setAttribute("readonly", "");
+      scratch.style.position = "fixed";
+      scratch.style.opacity = "0";
+      document.body.appendChild(scratch);
+      scratch.select();
+      try {
+        document.execCommand("copy") ? resolve() : reject(new Error("denied"));
+      } catch (err) {
+        reject(err);
+      } finally {
+        document.body.removeChild(scratch);
+      }
+    });
+  }
+
   async function readError(response, fallback) {
     try {
       const body = await response.json();
@@ -105,7 +129,7 @@
 
     root.querySelector(".copy").addEventListener("click", (event) => {
       const text = root.querySelector(".transcript").textContent;
-      navigator.clipboard.writeText(text).then(() => {
+      copyText(text).then(() => {
         const button = event.currentTarget;
         button.textContent = "Copied";
         setTimeout(() => { button.textContent = "Copy transcript"; }, 1600);

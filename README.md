@@ -17,7 +17,15 @@ cp .env.example .env      # optional, every value has a default
 docker compose up -d --build
 ```
 
-Then open <http://127.0.0.1:8080>.
+Then open <http://127.0.0.1:8080>, or `http://<this-machine-ip>:8080` from
+anything else on the network — it listens on all interfaces by default. Find
+the address with:
+
+```bash
+ip -4 -brief addr show | grep -v '^lo'
+```
+
+To restrict it back to this machine only, set `BIND_ADDR=127.0.0.1` in `.env`.
 
 First start downloads ~1.6 GB of model weights into a named volume and takes
 about a minute. Restarts after that are a few seconds. Watch it with:
@@ -49,6 +57,8 @@ the annotated list. The ones that matter:
 
 | Variable | Default | Notes |
 |---|---|---|
+| `BIND_ADDR` | `0.0.0.0` | `127.0.0.1` to restrict to the host |
+| `BIND_PORT` | `8080` | |
 | `WHISPER_MODEL` | `large-v3-turbo` | See the table below |
 | `WHISPER_CPU_THREADS` | `0` | 0 = one thread per physical core |
 | `WHISPER_LANGUAGE` | *(autodetect)* | Set `en` to skip detection |
@@ -127,20 +137,36 @@ The web UI is a thin client over these:
 | `DELETE` | `/api/jobs/{id}` | Cancel and purge immediately |
 | `GET` | `/api/health` | Model, device, thread count, limits |
 
-## Deploying somewhere real
+## Network access and its limits
 
-The compose file binds to `127.0.0.1:8080` deliberately. Before anyone uploads
-an actual customer call:
+The service listens on every interface so colleagues can reach it directly.
+Two things follow from that, and neither is a bug:
 
-- Put TLS in front of it. Caddy or nginx on the same host is enough; change
-  the port mapping to `8080:8000` and proxy to it rather than exposing the
-  container directly.
-- There is no authentication. Anyone who can reach the port can upload and can
-  read any transcript whose job ID they know — IDs are 128-bit random, but the
-  right control is network access, not obscurity. Keep it on an internal VLAN
-  or behind your existing SSO proxy.
+**There is no authentication.** Anyone who can route to the port can upload a
+recording and can read any transcript whose job ID they know. Job IDs are
+128-bit random, so they are not guessable, but the real control is network
+reach — not obscurity. Keep it on a trusted internal network. If it needs to
+face anything wider, put it behind your existing SSO or reverse proxy first.
+
+**Plain HTTP means uploads cross the network unencrypted.** On a switched
+office LAN that is usually accepted; over Wi-Fi, or anywhere you would not
+send the recording as an email attachment, add TLS. Caddy or nginx on the same
+host is enough — set `BIND_ADDR=127.0.0.1`, point the proxy at `127.0.0.1:8080`,
+and raise the proxy's request body limit to match `MAX_UPLOAD_MB`.
+
+Note that without TLS the browser refuses access to the clipboard API on a
+non-localhost address. The **Copy transcript** button falls back to an older
+selection-based copy, so it still works, but that fallback is the reason it
+exists.
+
+Also worth knowing: Docker publishes ports by writing its own iptables rules,
+which bypass `ufw`. A `ufw deny` will not close this port. Restrict it with
+`BIND_ADDR`, or with rules in Docker's `DOCKER-USER` chain.
+
+Other deployment notes:
+
 - Set `TMPFS_SIZE` to something the VM can actually spare in RAM.
-- Raise the proxy's upload body limit to match `MAX_UPLOAD_MB`.
+- Uploads are capped at `MAX_UPLOAD_MB` (500 by default).
 
 ## Deliberately not included
 
