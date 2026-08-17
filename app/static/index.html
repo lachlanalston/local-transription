@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Call Transcription</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#127897;</text></svg>">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>Call Transcription</h1>
+    <p class="tagline">
+      Upload a recording, get the text back. The audio is destroyed as soon as
+      it has been transcribed, and the transcript is erased from memory
+      <strong><span id="ttl">30</span> minutes</strong> later.
+      Nothing is stored, nothing leaves this server.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="dropzone" class="dropzone" tabindex="0"
+           aria-label="Upload call recordings">
+    <svg class="dz-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/>
+      <path d="M3.5 15v3a2.5 2.5 0 0 0 2.5 2.5h12a2.5 2.5 0 0 0 2.5-2.5v-3"/>
+    </svg>
+    <p class="dz-primary">Drop recordings here, or <button type="button"
+       id="browse" class="linkish">browse for a file</button></p>
+    <p class="dz-secondary">
+      wav, mp3, m4a, ogg, opus, flac, wma, amr and most video containers ·
+      up to <span id="maxmb">500</span> MB each
+    </p>
+    <input type="file" id="picker" multiple hidden
+           accept="audio/*,video/*,.wav,.mp3,.m4a,.mp4,.aac,.flac,.ogg,.oga,.opus,.wma,.amr,.aiff,.aif,.webm,.mkv,.mov,.gsm,.3gp,.caf">
+  </section>
+
+  <label class="option">
+    <input type="checkbox" id="split">
+    <span>
+      <strong>Separate the two speakers</strong>
+      <em>Only works on two-track recordings where each party has their own
+      channel. Roughly doubles the processing time. Mono files are transcribed
+      normally.</em>
+    </span>
+  </label>
+
+  <div id="alert" class="alert" hidden></div>
+
+  <section id="jobs" class="jobs"></section>
+
+</main>
+
+<footer class="wrap footnote">
+  <span id="modelinfo">Loading engine details…</span>
+</footer>
+
+<template id="job-template">
+  <article class="job" data-status="queued">
+    <div class="job-head">
+      <div class="job-id">
+        <span class="job-name"></span>
+        <span class="job-meta"></span>
+      </div>
+      <button type="button" class="ghost job-delete">Delete</button>
+    </div>
+
+    <div class="job-progress">
+      <div class="bar"><div class="fill"></div></div>
+      <div class="job-stage">
+        <span class="stage-text">Waiting in queue</span>
+        <span class="stage-pct"></span>
+      </div>
+    </div>
+
+    <div class="job-error" hidden></div>
+
+    <div class="job-result" hidden>
+      <div class="result-tools">
+        <button type="button" class="primary copy">Copy transcript</button>
+        <label class="toggle">
+          <input type="checkbox" class="ts"> Show timestamps
+        </label>
+        <span class="spacer"></span>
+        <a class="download" download>.txt</a>
+        <a class="download" download>.srt</a>
+        <a class="download" download>.vtt</a>
+        <a class="download" download>.json</a>
+      </div>
+      <pre class="transcript" tabindex="0"></pre>
+      <p class="expiry"></p>
+    </div>
+  </article>
+</template>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
