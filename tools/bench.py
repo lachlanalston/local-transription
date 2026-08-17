@@ -4,8 +4,8 @@ Run it inside the built image so it uses the same CPU libraries as the
 service, reusing the cached model volume:
 
   docker run --rm \
-    -v "$PWD/samples:/s" -v local-transription_whisper-models:/models \
-    local-transription:latest python -u /srv/tools/bench.py /s/sample.wav
+    -v "$PWD/samples:/s" -v local-transcription_whisper-models:/models \
+    local-transcription:latest python -u /srv/tools/bench.py /s/sample.wav
 
 Every case prints an "xRT" figure: multiples of realtime. 2.0x means a
 one-hour call finishes in thirty minutes.

@@ -42,7 +42,7 @@ async def lifespan(_: FastAPI):
         await manager.stop()
 
 
-app = FastAPI(title="local-transription", docs_url=None, redoc_url=None,
+app = FastAPI(title="local-transcription", docs_url=None, redoc_url=None,
               lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 

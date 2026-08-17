@@ -1,7 +1,11 @@
+# Pinned so the image and volume names do not depend on what the checkout
+# directory happens to be called.
+name: local-transcription
+
 services:
   transcriber:
     build: .
-    image: local-transription:latest
+    image: local-transcription:latest
     container_name: transcriber
     restart: unless-stopped
 

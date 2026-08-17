@@ -1,4 +1,4 @@
-# local-transription
+# local-transcription
 
 Self-hosted call transcription for a helpdesk. Someone drops a recording on a
 web page, gets the text back, and the audio is destroyed the moment it has
@@ -42,8 +42,8 @@ curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker "$USER"   # log out and back in for this to take effect
 
 # 2. Get the code
-git clone https://github.com/lachlanalston/local-transription.git
-cd local-transription
+git clone https://github.com/lachlanalston/local-transcription.git
+cd local-transcription
 
 # 3. Configure
 cp .env.example .env
@@ -139,8 +139,8 @@ Benchmark your own VM before committing to a model:
 
 ```bash
 docker run --rm \
-  -v "$PWD/samples:/s" -v local-transription_whisper-models:/models \
-  local-transription:latest python -u /srv/tools/bench.py /s/your-call.wav
+  -v "$PWD/samples:/s" -v local-transcription_whisper-models:/models \
+  local-transcription:latest python -u /srv/tools/bench.py /s/your-call.wav
 ```
 
 Throughput scales with core count. A 4-core VM will land under realtime on
