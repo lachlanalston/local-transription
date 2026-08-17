@@ -8,9 +8,14 @@ behind them see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Where it stands
 
-Working and tested end to end. Running locally on Docker, reachable across the
-LAN. Not deployed to a VM yet, and not yet pointed at a real call recording —
-every test so far used synthetic audio built from a public-domain speech clip.
+Working and tested end to end, running locally on Docker. Not deployed to a VM
+yet, and not yet pointed at a real call recording — every test so far used
+synthetic audio built from a public-domain speech clip.
+
+**Currently bound to `127.0.0.1` only.** LAN access was tested and worked, then
+deliberately closed once testing finished. Set `BIND_ADDR=0.0.0.0` in `.env` to
+reopen it; there is no authentication, so that bind address is the only thing
+controlling who can use it.
 
 **Nothing about this is online.** No GitHub remote, no hosting, no external
 services. Local git only, two commits plus this one. Keep it that way unless
@@ -31,7 +36,7 @@ someone says otherwise.
 | txt / srt / vtt / json export | All correct, download headers correct |
 | Rejects unsupported and empty files | 415 / 400 |
 | No-speech audio | 0 segments, no hallucinated text |
-| LAN access from another device | Verified over `http://<host-ip>:8080` |
+| LAN access from another device | Verified, then closed — loopback only now |
 | Clipboard fallback on plain HTTP | Implemented, syntax-checked, not clicked |
 
 ### Not verified

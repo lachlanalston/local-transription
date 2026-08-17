@@ -5,11 +5,12 @@ services:
     container_name: transcriber
     restart: unless-stopped
 
-    # Reachable from the whole LAN by default. Set BIND_ADDR=127.0.0.1 in .env
-    # to lock it back down to this machine. There is no authentication, so
-    # whoever can reach this port can upload and read transcripts.
+    # Loopback only by default — this machine and nothing else. There is no
+    # authentication, so the bind address IS the access control. Set
+    # BIND_ADDR=0.0.0.0 in .env to open it to the LAN, and read the network
+    # section of the README before you do.
     ports:
-      - "${BIND_ADDR:-0.0.0.0}:${BIND_PORT:-8080}:8000"
+      - "${BIND_ADDR:-127.0.0.1}:${BIND_PORT:-8080}:8000"
 
     env_file:
       - path: .env

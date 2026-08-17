@@ -22,15 +22,12 @@ cp .env.example .env      # optional, every value has a default
 docker compose up -d --build
 ```
 
-Then open <http://127.0.0.1:8080>, or `http://<this-machine-ip>:8080` from
-anything else on the network — it listens on all interfaces by default. Find
-the address with:
+Then open <http://127.0.0.1:8080>.
 
-```bash
-ip -4 -brief addr show | grep -v '^lo'
-```
-
-To restrict it back to this machine only, set `BIND_ADDR=127.0.0.1` in `.env`.
+It binds to loopback only, so nothing else on the network can reach it. To
+open it to other devices, set `BIND_ADDR=0.0.0.0` in `.env` and read
+[Network access and its limits](#network-access-and-its-limits) first — there
+is no authentication.
 
 First start downloads ~1.6 GB of model weights into a named volume and takes
 about a minute. Restarts after that are a few seconds. Watch it with:
@@ -62,7 +59,7 @@ the annotated list. The ones that matter:
 
 | Variable | Default | Notes |
 |---|---|---|
-| `BIND_ADDR` | `0.0.0.0` | `127.0.0.1` to restrict to the host |
+| `BIND_ADDR` | `127.0.0.1` | `0.0.0.0` to expose it to the LAN |
 | `BIND_PORT` | `8080` | |
 | `WHISPER_MODEL` | `large-v3-turbo` | See the table below |
 | `WHISPER_CPU_THREADS` | `0` | 0 = one thread per physical core |
@@ -144,8 +141,9 @@ The web UI is a thin client over these:
 
 ## Network access and its limits
 
-The service listens on every interface so colleagues can reach it directly.
-Two things follow from that, and neither is a bug:
+By default the service is bound to `127.0.0.1` and reachable only from the
+host. Setting `BIND_ADDR=0.0.0.0` opens it to every device that can route to
+the machine. Two things follow from doing that, and neither is a bug:
 
 **There is no authentication.** Anyone who can route to the port can upload a
 recording and can read any transcript whose job ID they know. Job IDs are
@@ -156,8 +154,9 @@ face anything wider, put it behind your existing SSO or reverse proxy first.
 **Plain HTTP means uploads cross the network unencrypted.** On a switched
 office LAN that is usually accepted; over Wi-Fi, or anywhere you would not
 send the recording as an email attachment, add TLS. Caddy or nginx on the same
-host is enough — set `BIND_ADDR=127.0.0.1`, point the proxy at `127.0.0.1:8080`,
-and raise the proxy's request body limit to match `MAX_UPLOAD_MB`.
+host is enough — leave `BIND_ADDR=127.0.0.1`, point the proxy at
+`127.0.0.1:8080`, and raise the proxy's request body limit to match
+`MAX_UPLOAD_MB`.
 
 Note that without TLS the browser refuses access to the clipboard API on a
 non-localhost address. The **Copy transcript** button falls back to an older
