@@ -10,11 +10,6 @@ weights on first start.
 
 [faster-whisper]: https://github.com/SYSTRAN/faster-whisper
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how it works and why it is
-  shaped this way. Read before changing `app/`.
-- [docs/HANDOVER.md](docs/HANDOVER.md) — current state, what has and has not
-  been verified, benchmarks, open questions, backlog, troubleshooting.
-
 ## Quick start
 
 ```bash
@@ -35,6 +30,50 @@ about a minute. Restarts after that are a few seconds. Watch it with:
 ```bash
 docker compose logs -f
 ```
+
+## Installing on a server
+
+Needs Docker Engine with the Compose plugin, and enough RAM for the model
+(~2 GB) plus `TMPFS_SIZE` (4 GB by default). No GPU, no Python on the host.
+
+```bash
+# 1. Docker, if it is not already there (Debian/Ubuntu)
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker "$USER"   # log out and back in for this to take effect
+
+# 2. Get the code
+git clone https://github.com/lachlanalston/local-transription.git
+cd local-transription
+
+# 3. Configure
+cp .env.example .env
+# Set TMPFS_SIZE to something the box can spare in RAM. On a 4-core VM,
+# also set WHISPER_MODEL=distil-large-v3 — see Performance below.
+
+# 4. Build and start
+docker compose up -d --build
+docker compose logs -f            # first start pulls ~1.6 GB of weights
+```
+
+It listens on `127.0.0.1:8080` only. Reach it over an SSH tunnel:
+
+```bash
+ssh -L 8080:127.0.0.1:8080 user@server   # then open http://127.0.0.1:8080
+```
+
+To serve it to other people, put a reverse proxy in front of it rather than
+setting `BIND_ADDR=0.0.0.0` — there is no authentication. See
+[Network access and its limits](#network-access-and-its-limits).
+
+Updating later:
+
+```bash
+git pull && docker compose up -d --build
+```
+
+Model weights live in the `whisper-models` named volume, so a rebuild does not
+re-download them. `docker compose down` stops the service and keeps the volume;
+`docker compose down -v` deletes the weights too.
 
 ## What happens to the audio
 
@@ -192,5 +231,4 @@ app/
   main.py        FastAPI routes
   static/        single-page UI, no dependencies
 tools/bench.py   throughput benchmark
-docs/            architecture notes and handover
 ```
